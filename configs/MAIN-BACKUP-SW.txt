@@ -1,34 +1,3 @@
-!
-hostname MAIN-BACKUP
-!
-!
-no profinet
-!
-!
-!
-!
-!
-ip routing
-!
-!
-!
-!
-!
-!
-!
-!
-!
-!
-!
-!
-!
-!
-!
-MAIN-BACKUP(config)#do show running
-Building configuration...
-
-Current configuration : 3708 bytes
-!
 version 12.2(37)SE1
 no service timestamps log datetime msec
 no service timestamps debug datetime msec
