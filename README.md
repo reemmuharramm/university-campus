@@ -23,7 +23,7 @@ Each department is on its own VLAN and subnet.
 2. 10 VLANs with ports assigned per department, and subnetting for each
 3. Inter-VLAN routing with SVIs on L3 core switches (two at the main campus, two at the branch)
 4. HSRP gateway redundancy, with VLANs split between the two switches at each site for load balancing
-5. Rapid-PVST, with the STP root aligned to the HSRP active switch for each VLAN
+5. Rapid-PVST on the L3 switches, with the STP root aligned to the HSRP active switch for each VLAN.
 6. OSPF (area 0) between all routers and L3 switches, with manual router IDs
 7. Central DHCP server in the IT department, reaching every VLAN through `ip helper-address`
 8. Port security (sticky MAC) on all access switches
@@ -87,7 +87,7 @@ The cloud router also advertises the link toward the email server, so the campus
 - **HSRP on a pair of L3 switches per site:** if one switch fails, the other becomes the gateway for its VLANs automatically.
 - **VLANs split between the two switches:** each switch is the active gateway for half of the VLANs, so both carry traffic instead of one sitting idle.
 - **STP root aligned with the HSRP active switch:** the root bridge and the gateway for each VLAN are the same switch, so traffic doesn't take an extra hop across the link between them. STP priorities are 24576 for the primary switch and 28672 for the secondary.
-- **Rapid-PVST:** converges in seconds, compared with roughly 30-50 seconds for classic STP.
+- **Rapid-PVST on the L3 switches:** converges in seconds, compared with roughly 30-50 seconds for classic STP.
 - **/30 links between routers and L3 switches:** two usable addresses per link, nothing wasted.
 - **OSPF:** scales better than RIP (no 15-hop limit) and converges faster.
 - **Central DHCP with relay:** one server for every VLAN, with `ip helper-address` on each SVI converting broadcasts into unicast requests to the server.
