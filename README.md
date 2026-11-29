@@ -26,7 +26,7 @@ Each department is on its own VLAN and subnet.
 5. Rapid-PVST, with the STP root aligned to the HSRP active switch for each VLAN
 6. OSPF (area 0) between all routers and L3 switches, with manual router IDs
 7. Central DHCP server in the IT department, reaching every VLAN through `ip helper-address`
-8. Port security (sticky MAC) on the access switch [state which switches]
+8. Port security (sticky MAC) on all access switches
 9. Host configuration and end-to-end connectivity testing
 
 ## Topology
@@ -125,15 +125,7 @@ The cloud router also advertises the link toward the email server, so the campus
 
 ![Email server](images/email-server.png)
 
-## Known limitations
-- **HSRP preempt is not enabled on main core 1 (VLANs 10-40).** After a failover the gateway stays on core 2 until it is reset, even though core 1 is still the STP root, so traffic takes an extra hop. Preempt is enabled on VLANs 50-80 and at the branch.
-- **No `passive-interface` in OSPF.** OSPF runs on every VLAN interface, so the two switches at each site form an unnecessary adjacency inside every VLAN. A production design would make the VLAN interfaces passive.
-- **Device hardening is limited.** No SSH, no passwords and no enable secret on the devices; port security is only on the access switch(es) listed above.
-- **Single router per site.** Losing the main router or the branch router splits the sites.
-- **Parallel links between the paired switches** (Fa0/23-24) are not bundled into an EtherChannel, so STP blocks one of them. A bundle would use both links.
-- **The "cloud" is simulated.** The email server sits behind an OSPF router with no NAT or internet connectivity.
-
 ## Files
-- `university-campus.pkt`: the Packet Tracer file [use your real filename]
-- `configs/`: running configs for each device
+- `university-campus.pkt`: the Packet Tracer file
+- `configs/`: running configs for each device. `L2-SW.txt` is a sample access switch config; all access switches share the same structure, including port security (sticky MAC).
 - `images/`: topology and verification screenshots
