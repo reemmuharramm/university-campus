@@ -1,9 +1,8 @@
-
 # Campus & Branch Network (Packet Tracer)
 
 Two-site university network (main campus with three buildings, plus a branch campus), built from a course brief. Each department has its own VLAN and subnet, gateways are redundant, and DHCP is served centrally.
 
-![Overview](images/overview.png)
+![Overview](images/overview-no-int.png)
 
 ## Project brief
 A university network built from a course brief:
@@ -32,10 +31,10 @@ Each department is on its own VLAN and subnet.
 
 ## Topology
 Detailed views:
-- Main campus core: `images/main-campus.png`
-- Main Campus: `images/main-campus.png`
-- Branch Campus: `images/branch.png`
-- Routers: `images/routers.png`
+- [Overview with interface names](images/overview.png)
+- [Main campus](images/main-campus.png)
+- [Branch campus](images/branch.png)
+- [Routers and /30 links](images/routers.png)
 
 ## Addressing
 
@@ -94,15 +93,37 @@ The cloud router also advertises the link toward the email server, so the campus
 - **Central DHCP with relay:** one server for every VLAN, with `ip helper-address` on each SVI converting broadcasts into unicast requests to the server.
 
 ## Problems found and fixed
-1. **STP root and HSRP active on different switches (VLAN 90).** Found by reading the configs: the primary branch switch is HSRP active for VLAN 90, but its STP priorities were copied from the main campus VLANs, so VLAN 90 kept the default priority and the other switch won the root election. Fixed with `spanning-tree vlan 90 priority 24576` and `spanning-tree vlan 100 priority 28672`. Verified with `show spanning-tree vlan 90` (this bridge is root, priority 24666), `show spanning-tree vlan 100`, and `show standby brief`.
-2. **No DHCP relay on main core 2.** Only core 1 had `ip helper-address`, so DHCP would have stopped working for new or renewing clients if core 1 failed, even though core 2 would take over as gateway. Fixed by adding `ip helper-address 192.168.8.200` on all eight VLAN interfaces of core 2. Verified with `show running-config | section helper`.
+1. **No DHCP relay on main core 2.** Only core 1 had `ip helper-address`, so DHCP would have stopped working for new or renewing clients if core 1 failed, even though core 2 would take over as gateway. Fixed by adding `ip helper-address 192.168.8.200` on all eight VLAN interfaces of core 2. Verified with `show running-config | section helper`.
 
 ## Verification
-- `show standby brief` on both cores of each site: `images/verify-standby.png`
-- `show ip route` on the main and branch routers: `images/verify-routes.png`
-- Branch PC reaching a main campus server: `images/verify-ping.png`
-- PC in a remote VLAN receiving a DHCP lease: `images/verify-dhcp.png`
-- Email sent and received between PCs through the external mail server: `images/verify-mail.png`
+
+**HSRP roles on all four L3 switches** (`show standby brief`): each switch is Active for its own VLANs, and each shows its peer's address.
+
+![show standby brief](images/verify-standby.png)
+
+**Routing tables** (`show ip route` on the main, branch, and cloud routers): OSPF routes for every VLAN and link subnet, with equal-cost paths from the main router to the main campus VLANs.
+
+![show ip route](images/verify-routes.png)
+
+**Branch to main campus:** a branch PC (PC17) reaching the DHCP server, the web server, and the external email server.
+
+![Branch PC connectivity](images/verify-ping.png)
+
+**Central DHCP server:** one pool per VLAN, each with the HSRP virtual IP as its default gateway.
+
+![DHCP server pools](images/dhcp-server.png)
+
+**DHCP clients:** devices in different VLANs set to DHCP (not static), each holding an address from its own pool and the HSRP virtual IP as its default gateway.
+
+![DHCP client leases](images/verify-dhcp-leases.png)
+
+**Email across sites:** a message sent from a branch PC (PC17) delivered to a main campus PC (PC0) through the external mail server (SMTP/POP3).
+
+![Email from branch to main campus](images/verify-email.png)
+
+**Email server services:** SMTP and POP3 on, one mailbox per PC.
+
+![Email server](images/email-server.png)
 
 ## Known limitations
 - **HSRP preempt is not enabled on main core 1 (VLANs 10-40).** After a failover the gateway stays on core 2 until it is reset, even though core 1 is still the STP root, so traffic takes an extra hop. Preempt is enabled on VLANs 50-80 and at the branch.
@@ -113,6 +134,6 @@ The cloud router also advertises the link toward the email server, so the campus
 - **The "cloud" is simulated.** The email server sits behind an OSPF router with no NAT or internet connectivity.
 
 ## Files
-- `university-campus.pkt`: the Packet Tracer file [campus]
+- `university-campus.pkt`: the Packet Tracer file [use your real filename]
 - `configs/`: running configs for each device
 - `images/`: topology and verification screenshots
