@@ -1,4 +1,6 @@
 !
+hostname MAIN-BACKUP
+!
 !
 no profinet
 !
@@ -11,6 +13,37 @@ ip routing
 !
 !
 !
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+MAIN-BACKUP(config)#do show running
+Building configuration...
+
+Current configuration : 3708 bytes
+!
+version 12.2(37)SE1
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+no service password-encryption
+!
+hostname MAIN-BACKUP
+!
+!
+no profinet
+!
+!
+!
+!
+!
+ip routing
 !
 !
 !
@@ -114,26 +147,31 @@ interface Vlan1
 interface Vlan10
  mac-address 0001.645c.2301
  ip address 192.168.1.254 255.255.255.0
+ ip helper-address 192.168.8.200
  standby 10 ip 192.168.1.1
 !
 interface Vlan20
  mac-address 0001.645c.2302
  ip address 192.168.2.254 255.255.255.0
+ ip helper-address 192.168.8.200
  standby 20 ip 192.168.2.1
 !
 interface Vlan30
  mac-address 0001.645c.2303
  ip address 192.168.3.254 255.255.255.0
+ ip helper-address 192.168.8.200
  standby 30 ip 192.168.3.1
 !
 interface Vlan40
  mac-address 0001.645c.2304
  ip address 192.168.4.254 255.255.255.0
+ ip helper-address 192.168.8.200
  standby 40 ip 192.168.4.1
 !
 interface Vlan50
  mac-address 0001.645c.2305
  ip address 192.168.5.254 255.255.255.0
+ ip helper-address 192.168.8.200
  standby 50 ip 192.168.5.1
  standby 50 priority 110
  standby 50 preempt
@@ -141,6 +179,7 @@ interface Vlan50
 interface Vlan60
  mac-address 0001.645c.2306
  ip address 192.168.6.254 255.255.255.0
+ ip helper-address 192.168.8.200
  standby 60 ip 192.168.6.1
  standby 60 priority 110
  standby 60 preempt
@@ -148,6 +187,7 @@ interface Vlan60
 interface Vlan70
  mac-address 0001.645c.2307
  ip address 192.168.7.254 255.255.255.0
+ ip helper-address 192.168.8.200
  standby 70 ip 192.168.7.1
  standby 70 priority 110
  standby 70 preempt
@@ -155,6 +195,7 @@ interface Vlan70
 interface Vlan80
  mac-address 0001.645c.2308
  ip address 192.168.8.254 255.255.255.0
+ ip helper-address 192.168.8.200
  standby 80 ip 192.168.8.1
  standby 80 priority 110
  standby 80 preempt
