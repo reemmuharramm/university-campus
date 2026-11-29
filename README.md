@@ -113,7 +113,7 @@ The cloud router also advertises the link toward the email server, so the campus
 
 ![DHCP server pools](images/dhcp-server.png)
 
-**DHCP clients:** devices in different VLANs set to DHCP (not static), each holding an address from its own pool and the HSRP virtual IP as its default gateway.
+**DHCP clients:** devices in different VLANs take IPs from a DHCP Server. PC2 (VLAN 20), PC9 (VLAN 50), and branch PC19 (VLAN 100) are set to DHCP, each holding an address from its own pool and the HSRP virtual IP as its gateway.
 
 ![DHCP client leases](images/verify-dhcp-leases.png)
 
